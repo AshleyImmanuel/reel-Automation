@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reel Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="top">
+    <strong>Reel Studio</strong>
+    <nav role="tablist" aria-label="Views">
+      <button role="tab" data-view="jobs" aria-selected="true">Jobs</button>
+      <button role="tab" data-view="new" aria-selected="false">New Reel</button>
+      <button role="tab" data-view="trends" aria-selected="false">Trends</button>
+      <button role="tab" data-view="assets" aria-selected="false">Assets</button>
+      <button role="tab" data-view="system" aria-selected="false">System</button>
+    </nav>
+    <div id="health" class="health" aria-live="polite"></div>
+  </header>
+
+  <main>
+    <!-- JOBS -->
+    <section id="view-jobs" class="view">
+      <div class="split">
+        <div class="pane">
+          <div class="bar">
+            <h2>Jobs</h2>
+            <select id="job-filter" aria-label="Filter jobs">
+              <option value="">All</option><option value="active">Rendering or queued</option>
+              <option value="problem">Needs attention</option><option value="done">Done</option>
+            </select>
+            <button id="btn-queue" title="Start the next waiting Reel if nothing is rendering">Start queue</button>
+            <button id="btn-run" title="Runs the whole n8n network: trends, Claude picks and writes, render">Run full pipeline</button>
+          </div>
+          <p id="queue-eta" aria-live="polite"></p>
+          <table class="grid" id="job-table">
+            <thead><tr><th>Job</th><th>State</th><th>Shots</th><th>Length</th><th>Updated</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="pane" id="detail"><p class="muted">Select a job.</p></div>
+      </div>
+    </section>
+
+    <!-- NEW -->
+    <section id="view-new" class="view" hidden>
+      <div class="split">
+        <div class="pane">
+          <h2>Have Claude write it</h2>
+          <p class="muted">Claude (your plan, via <code>claude -p</code>) writes and self-checks the script; n8n renders it.</p>
+          <form id="write-form" class="row">
+            <input id="write-topic" required minlength="6" maxlength="160" placeholder="What happens if you swallow a magnet?" aria-label="Topic">
+            <button type="submit">Write and render</button>
+          </form>
+          <h2>Or paste a script</h2>
+          <p class="muted">reel.txt format. Validate first; Create saves it as a new job and n8n renders it.</p>
+          <textarea id="new-script" rows="16" spellcheck="false" aria-label="reel.txt script"></textarea>
+          <div class="row">
+            <button id="btn-new-validate" type="button">Validate</button>
+            <button id="btn-new-create" type="button">Create job</button>
+            <button id="btn-new-template" type="button" class="ghost">Insert template</button>
+          </div>
+          <div id="new-check"></div>
+        </div>
+        <div class="pane">
+          <h2>Actions</h2>
+          <div id="actions-new"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRENDS -->
+    <section id="view-trends" class="view" hidden>
+      <div class="split">
+        <div class="pane">
+          <div class="bar"><h2>Today's trends</h2><span id="trends-file" class="muted"></span>
+            <button id="btn-trends" type="button">Collect now</button>
+            <button id="btn-pick" type="button" title="Claude rates the topics; nothing is written">Score with Claude</button></div>
+          <table class="grid" id="trend-table"><thead><tr><th>#</th><th>Topic</th><th>Sources</th><th>Signal</th><th></th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="pane">
+          <h2>Recent automatic picks</h2>
+          <table class="grid" id="pick-table"><thead><tr><th>Date</th><th>Topic</th><th>Job</th></tr></thead><tbody></tbody></table>
+          <h2>Actions</h2>
+          <div id="actions-trends"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ASSETS -->
+    <section id="view-assets" class="view" hidden>
+      <div class="pane">
+        <div class="bar"><h2>Asset library</h2><input id="asset-search" placeholder="Filter" aria-label="Filter assets"><span id="asset-count" class="muted"></span></div>
+        <table class="grid" id="asset-table"><thead><tr><th>Name</th><th>Description</th><th>Size (m)</th><th>File</th><th>License</th><th>OK</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <!-- SYSTEM -->
+    <section id="view-system" class="view" hidden>
+      <div class="split">
+        <div class="pane">
+          <h2>Health</h2><table class="grid kv" id="sys-table"><tbody></tbody></table>
+          <h2>Settings <span class="muted">(n8n/env.sh, restart n8n after editing)</span></h2>
+          <table class="grid kv" id="settings-table"><tbody></tbody></table>
+        </div>
+        <div class="pane">
+          <h2>Recent n8n runs <span class="muted">(full pipeline, no-op triggers hidden)</span></h2>
+          <table class="grid" id="exec-table"><thead><tr><th>ID</th><th>Status</th><th>Mode</th><th>Started (UTC)</th><th>Time</th></tr></thead><tbody></tbody></table>
+          <p class="muted">Details: <a href="http://localhost:5690" target="_blank" rel="noopener">n8n editor</a> → Executions.</p>
+          <h2>Actions</h2>
+          <div id="actions-system"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

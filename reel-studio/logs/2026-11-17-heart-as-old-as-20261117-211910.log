@@ -1,0 +1,39 @@
+[0/4] expand reel.txt
+  expanded 7 shots -> /Users/fao/Documents/Reels automation/Prototype 1/reel-studio/jobs/2026-11-17-heart-as-old-as/reel.json
+[1/4] validate
+[2/4] voice
+W1117 21:19:13.188000 52963 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/Users/fao/Documents/Reels automation/Prototype 1/reel-studio/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1012: UserWarning: dropout option adds dropout after all but last recurrent layer, so non-zero dropout expects num_layers greater than 1, but got dropout=0.2 and num_layers=1
+  super().__init__("LSTM", *args, **kwargs)
+/Users/fao/Documents/Reels automation/Prototype 1/reel-studio/.venv/lib/python3.12/site-packages/torch/nn/utils/weight_norm.py:145: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+/Users/fao/Documents/Reels automation/Prototype 1/reel-studio/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+  voice shot 1: 3.59s speech -> 3.92s shot
+  voice shot 2: 4.00s speech -> 4.33s shot
+  voice shot 3: 4.93s speech -> 5.25s shot
+  voice shot 4: 3.28s speech -> 3.58s shot
+  voice shot 5: 6.15s speech -> 6.42s shot
+  voice shot 6: 6.07s speech -> 6.33s shot
+  voice shot 7: 6.86s speech -> 7.17s shot
+[3/4] render
+  render shot 1: 101 frames in 32s (0.32s/frame)
+  render shot 2: 111 frames in 37s (0.34s/frame)
+  render shot 3: 133 frames in 65s (0.49s/frame)
+  render shot 4: 93 frames in 45s (0.49s/frame)
+  render shot 5: 161 frames in 38s (0.24s/frame)
+  render shot 6: 159 frames in 37s (0.24s/frame)
+  render shot 7: 172 frames in 50s (0.29s/frame)
+[4/4] assemble
+frame=   49 fps=0.0 q=23.0 size=     256KiB time=00:00:02.24 bitrate= 936.4kbits/s speed=4.43x elapsed=0:00:00.50    frame=  175 fps=173 q=23.0 size=    1536KiB time=00:00:07.53 bitrate=1670.9kbits/s speed=7.45x elapsed=0:00:01.01    frame=  281 fps=185 q=23.0 size=    2560KiB time=00:00:11.79 bitrate=1777.7kbits/s speed=7.78x elapsed=0:00:01.51    frame=  398 fps=197 q=23.0 size=    4096KiB time=00:00:16.74 bitrate=2003.7kbits/s speed=8.29x elapsed=0:00:02.02    frame=  542 fps=215 q=23.0 size=    5120KiB time=00:00:22.63 bitrate=1853.1kbits/s speed=8.98x elapsed=0:00:02.52    frame=  716 fps=237 q=23.0 size=    5888KiB time=00:00:29.88 bitrate=1613.9kbits/s speed=9.88x elapsed=0:00:03.02    frame=  860 fps=244 q=23.0 size=    6656KiB time=N/A bitrate=N/A speed=N/A elapsed=0:00:03.52    frame=  888 fps=248 q=-1.0 Lsize=    6965KiB time=00:00:37.00 bitrate=1542.1kbits/s speed=10.3x elapsed=0:00:03.57    
+  assembled /Users/fao/Documents/Reels automation/Prototype 1/reel-studio/jobs/2026-11-17-heart-as-old-as/final.mp4 (37.0s, 34 captions)
+
+Done in 5.3 min (render 5.1 min): /Users/fao/Documents/Reels automation/Prototype 1/reel-studio/jobs/2026-11-17-heart-as-old-as/final.mp4
+Verify before posting:
+  - The heart beats roughly 100,000 times per day
+  - Human cardiomyocyte renewal is about 1% per year at age 25, declining to about 0.5% per year at age 75 (Bergmann et al., Science 2009)
+  - Fewer than 50% of cardiomyocytes are replaced over a normal human lifespan
+  - The finding was based on carbon-14 from Cold War above-ground nuclear bomb tests incorporated into cell DNA
+  - Outer skin (epidermis) cells are replaced roughly every 2-4 weeks
+Notes for posting: /Users/fao/Documents/Reels automation/Prototype 1/reel-studio/jobs/2026-11-17-heart-as-old-as/post.txt

@@ -1,0 +1,30 @@
+Reel Studio dashboard: http://localhost:5700
+/Users/fao/Documents/Reels automation/Prototype 1/reel-studio/web/server.py:266: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  b = dt.datetime.fromisoformat(stop.replace(" ", "T")) if stop else dt.datetime.utcnow()
+Reel Studio dashboard: http://localhost:5700
+Reel Studio dashboard: http://localhost:5700
+Reel Studio dashboard: http://localhost:5700
+Reel Studio dashboard: http://localhost:5700
+Reel Studio dashboard: http://localhost:5700
+Reel Studio dashboard: http://localhost:5700
+Reel Studio dashboard: http://localhost:5700
+Reel Studio dashboard: http://localhost:5700
+Reel Studio dashboard: http://localhost:5700
+Reel Studio dashboard: http://localhost:5700
+Reel Studio dashboard: http://localhost:5700
+Reel Studio dashboard: http://localhost:5700
+Reel Studio dashboard: http://localhost:5700
+Reel Studio dashboard: http://localhost:5700
+Traceback (most recent call last):
+  File "/Users/fao/Documents/Reels automation/Prototype 1/reel-studio/web/server.py", line 792, in <module>
+    main()
+  File "/Users/fao/Documents/Reels automation/Prototype 1/reel-studio/web/server.py", line 783, in main
+    srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.16/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 457, in __init__
+    self.server_bind()
+  File "/opt/homebrew/Cellar/python@3.12/3.12.16/Frameworks/Python.framework/Versions/3.12/lib/python3.12/http/server.py", line 140, in server_bind
+    socketserver.TCPServer.server_bind(self)
+  File "/opt/homebrew/Cellar/python@3.12/3.12.16/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 478, in server_bind
+    self.socket.bind(self.server_address)
+OSError: [Errno 48] Address already in use

@@ -1,0 +1,6 @@
+# Python 3.12 (Kokoro does not support 3.13+ yet). System tools: brew install ffmpeg espeak-ng
+kokoro>=0.9.4
+soundfile
+pillow
+# optional, dramatic narrator (Chatterbox via MLX):
+# mlx-audio

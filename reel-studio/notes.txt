@@ -1,0 +1,2 @@
+# Your own trend notes: one idea per line (sounds, formats, questions you saw while scrolling).
+# Lines starting with # are ignored. collect_trends.py always includes the rest.

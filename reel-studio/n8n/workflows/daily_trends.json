@@ -1,0 +1,137 @@
+{
+  "id": "RsTrendsDaily001",
+  "name": "Reel Studio - daily reel (trends + script)",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "4e4128f6-3a6d-5b35-b6fb-0422fb5b1d4c",
+      "name": "Every day 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "75455662-9b6a-5834-8a22-f6e17f528bc2",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "7a7052bf-739f-5aa6-b01d-eb38368f7d0a",
+      "name": "Collect trends",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "command": "\"/Users/fao/Documents/Reels automation/Prototype 1/reel-studio/n8n/daily_trends.sh\""
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "6c300b8b-28d0-5e9b-a0b9-8e68524eca47",
+      "name": "Write reels with Claude",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "command": "\"/Users/fao/Documents/Reels automation/Prototype 1/reel-studio/n8n/auto_reel.sh\""
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "6dac3cb0-b019-5bbd-8252-9ae2d557ea04",
+      "name": "Notify failure",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        780,
+        160
+      ],
+      "parameters": {
+        "command": "osascript -e 'display notification \"Daily reel step failed. See executions at localhost:5690.\" with title \"Reel Studio\"'"
+      }
+    }
+  ],
+  "connections": {
+    "Every day 08:00": {
+      "main": [
+        [
+          {
+            "node": "Collect trends",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Collect trends",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect trends": {
+      "main": [
+        [
+          {
+            "node": "Write reels with Claude",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write reels with Claude": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Notify failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {}
+}

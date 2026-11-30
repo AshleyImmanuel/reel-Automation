@@ -1,0 +1,26 @@
+# Ignore virtual environments
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Large asset directories
+assets/models/
+assets/hdri/
+assets/textures/
+assets/vendor/
+
+# n8n cache (generated)
+n8n/.cache/
+
+# Large job output files (videos, etc.)
+reel-studio/jobs/
+*.mp4
+
+# Large binary libraries
+*.dylib
+
+# Any other generated files
+.reel_*  # any hidden reel files

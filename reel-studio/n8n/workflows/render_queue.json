@@ -1,0 +1,140 @@
+{
+  "id": "RsRenderQueue001",
+  "name": "Reel Studio - render queue",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  },
+  "nodes": [
+    {
+      "id": "c98aa6ae-bbe5-5c8d-a09b-7f86fc86665c",
+      "name": "Watch jobs folder",
+      "type": "n8n-nodes-base.localFileTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "triggerOn": "folder",
+        "path": "/Users/fao/Documents/Reels automation/Prototype 1/reel-studio/jobs",
+        "events": [
+          "add",
+          "change"
+        ],
+        "options": {
+          "awaitWriteFinish": true,
+          "depth": 1
+        }
+      }
+    },
+    {
+      "id": "74f58891-f651-5dfc-844b-60af29882283",
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "75455662-9b6a-5834-8a22-f6e17f528bc2",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "440e6653-8c6d-58f7-9d3a-f5508cf173c1",
+      "name": "Run render queue",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        280,
+        100
+      ],
+      "parameters": {
+        "command": "=\"/Users/fao/Documents/Reels automation/Prototype 1/reel-studio/n8n/render_queue.sh\" --trigger \"{{ $json.path || '' }}\""
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "6dac3cb0-b019-5bbd-8252-9ae2d557ea04",
+      "name": "Notify failure",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        560,
+        220
+      ],
+      "parameters": {
+        "command": "osascript -e 'display notification \"Render queue failed. See n8n executions at localhost:5690.\" with title \"Reel Studio\"'"
+      }
+    }
+  ],
+  "connections": {
+    "Watch jobs folder": {
+      "main": [
+        [
+          {
+            "node": "Run render queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Run render queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Run render queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run render queue": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Notify failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {}
+}

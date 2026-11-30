@@ -1,0 +1,13 @@
+TITLE What if the Moon disappeared
+VOICE af_heart 1.0
+STYLE grad:1B2A49 accent:F2C14E dark:E4572E
+SOUND slow cinematic swell
+1 | What would happen if the Moon suddenly disappeared tonight? | hook_closeup obj=moon
+2 | First, the ocean tides would shrink to a fraction of their size. | object_fall obj=water_drop height=4 surface=water
+3 | Earth's tilt would start to wobble wildly over thousands of years. | explode_parts asset=earth
+4 | Without the Moon, nights would be far darker everywhere on Earth. | scale_up obj=sun from=0.3 to=3 env=space
+5 | The Moon is a quarter as wide as Earth. | compare_split a=earth b=moon label_a="Earth" label_b="Moon"
+6 | And a rocket launched to find it would arrive at empty space. | custom {"environment":"void","lighting":"night","objects":[{"id":"r","primitive":"cone","color":"#FFFFFF","material":"glossy","location":[-2,0,0],"scale":0.4,"rotation":[0,90,0]}],"animations":[{"target":"r","type":"move","to":[1.5,0,0.3],"start":0.2,"end":3.0,"ease":"ease_in_out"}],"camera":{"preset":"pan_right","target":[0,0,0],"distance":4}}
+7 | So enjoy the Moon while it is still up there. | orbit_reveal obj=moon
+FACT Without the Moon, tides would be about one third as strong (solar tides only)
+FACT The Moon's diameter is about 27 percent of Earth's
