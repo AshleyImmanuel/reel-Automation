@@ -164,6 +164,19 @@ verification stills: `jobs/<name>/review/asset_*.jpg`.
   mid-write is re-rendered, and Cycles' per-frame seed makes resumed frames identical to a single pass,
   so there is no seam and no quality change. The storyboard review is not repeated for an unchanged plan.
 
+### Review before the expensive render
+
+Claude reviews every shot on three frames (at 15 %, 50 % and 85 % of the shot) in two passes before
+Cycles renders the whole clip:
+
+1. **Storyboard:** fast EEVEE stills, up to `REEL_STORYBOARD_ROUNDS` re-design rounds.
+2. **Final-quality stills:** the same three frames with exactly the final render settings, up to
+   `REEL_FINAL_STILLS_ROUNDS` rounds (default 2, `0` turns it off). These are the frames the final review
+   later takes from the finished clip, so a shot that only fails in the real render is fixed for the cost of
+   3 path-traced frames instead of a whole re-rendered shot (often 100+ frames at 10-20 s each).
+
+The review of the finished clips still runs afterwards as a safety net. Render quality does not change.
+
 ### Final compose (HyperFrames)
 
 `compose.py` builds the finished video with HyperFrames (pinned in `compose/`, telemetry off): the

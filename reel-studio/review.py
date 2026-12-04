@@ -42,6 +42,9 @@ MODE = os.environ.get("REEL_REVIEW", "fix")                     # fix | check | 
 MODEL = os.environ.get("REEL_REVIEW_MODEL", "sonnet")
 SB_ROUNDS = int(os.environ.get("REEL_STORYBOARD_ROUNDS", "3"))
 FINAL_ROUNDS = int(os.environ.get("REEL_REVIEW_ROUNDS", "2"))
+# Rounds on final-quality stills (3 path-traced frames per shot) after the storyboard, before the full render.
+# 0 turns the pass off.
+FINAL_STILLS_ROUNDS = int(os.environ.get("REEL_FINAL_STILLS_ROUNDS", "2"))
 THUMB = (160, 284)
 FRACTIONS = (0.15, 0.5, 0.85)
 CRITERIA = ("subject", "story", "framing", "clarity", "look")
@@ -261,39 +264,62 @@ def apply_fixes(job, verdicts, reel):
 
 # --- storyboard loop (EEVEE stills before Cycles) --------------------------------------------
 
-def preview_stills(job, shot, length, speak, out_dir):
+def preview_stills(job, shot, length, speak, out_dir, preview=True, prefix="sb"):
+    """Three stills of a shot at FRACTIONS. preview=True: fast EEVEE. preview=False: the exact final render
+    settings (Cycles), i.e. the same three frames the final review later pulls from the finished clip."""
     from PIL import Image
     tmp = tempfile.mkdtemp()
     subprocess.run([find_blender(), "-b", "--factory-startup", "-noaudio", "-P", os.path.join(ROOT, "kit.py"), "--",
                     "--job", job, "--shot", str(shot["id"]), "--duration", f"{length:.4f}", "--speak", f"{speak:.4f}",
-                    "--out", tmp, "--preview", "--still"] + [str(f) for f in FRACTIONS], capture_output=True, text=True)
+                    "--out", tmp] + (["--preview"] if preview else []) + ["--still"] + [str(f) for f in FRACTIONS],
+                   capture_output=True, text=True)
     pngs = sorted(f for f in os.listdir(tmp) if f.startswith("still_"))
     imgs = []
     for i, f in enumerate(pngs[:3]):
         im = Image.open(os.path.join(tmp, f)).convert("RGB")
-        im.resize((THUMB[0] * 2, THUMB[1] * 2)).save(os.path.join(out_dir, f"sb_{shot['id']:02d}_{i}.jpg"), "JPEG", quality=80)
+        im.resize((THUMB[0] * 2, THUMB[1] * 2)).save(os.path.join(out_dir, f"{prefix}_{shot['id']:02d}_{i}.jpg"),
+                                                     "JPEG", quality=80)
         imgs.append(im)
     qa = read_json(os.path.join(tmp, "qa.json"))
     shutil.rmtree(tmp, ignore_errors=True)
     return imgs, qa
 
 
+# Pass name in review.json -> (render with preview settings?, rounds, contact sheet label, still file prefix)
+STILL_PASSES = {
+    "storyboard": (True, SB_ROUNDS, "Storyboard preview (fast render; the final will be path-traced)", "sb"),
+    "final_stills": (False, FINAL_STILLS_ROUNDS,
+                     "Final-quality stills (exactly the path-traced settings of the final render)", "fs"),
+}
+
+
 def storyboard(job):
-    import contextlib
-    from expand import expand_job
-    rv_path = os.path.join(job, "review.json")
-    rv = read_json(rv_path, {})
-    sb = rv.setdefault("storyboard", {"round": 0, "shots": {}, "usage": []})
-    out_dir = os.path.join(job, "review")
-    os.makedirs(out_dir, exist_ok=True)
+    """Fast EEVEE stills first (cheap re-design rounds), then the same three frames per shot at final quality,
+    so a shot that only fails in the real render is fixed before its whole clip is path-traced."""
     if MODE == "off":
         return {"job": job, "ok": True, "skipped": "REEL_REVIEW=off"}
+    r = still_rounds(job, "storyboard")
+    if FINAL_STILLS_ROUNDS > 0:
+        r2 = still_rounds(job, "final_stills")
+        r = dict(r2, rounds=r.get("rounds", 0) + r2.get("rounds", 0), storyboard=r, final_stills=r2)
+    return r
+
+
+def still_rounds(job, pass_name):
+    import contextlib
+    from expand import expand_job
+    preview, rounds, label, prefix = STILL_PASSES[pass_name]
+    rv_path = os.path.join(job, "review.json")
+    rv = read_json(rv_path, {})
+    sb = rv.setdefault(pass_name, {"round": 0, "shots": {}, "usage": []})
+    out_dir = os.path.join(job, "review")
+    os.makedirs(out_dir, exist_ok=True)
     reel0 = read_json(os.path.join(job, "reel.json"))
     keys0 = {str(s["id"]): sha([s["scene"], s.get("intent"), s["narration"]]) for s in reel0["shots"]}
-    if sb.get("complete_keys") == keys0:             # same plan already storyboarded (e.g. a resumed job)
+    if sb.get("complete_keys") == keys0:             # same plan already reviewed in this pass (e.g. a resumed job)
         return {"job": job, "ok": True, "rounds": sb["round"], "skipped": "already reviewed",
                 "still_failing": [k for k, v in sb["shots"].items() if not v.get("ok")]}
-    for rnd in range(1, SB_ROUNDS + 1):
+    for rnd in range(1, rounds + 1):
         reel = read_json(os.path.join(job, "reel.json"))
         durations = read_json(os.path.join(job, "audio", "durations.json"), {})
         n = len(reel["shots"])
@@ -304,15 +330,15 @@ def storyboard(job):
             if cached and cached.get("scene") == key and cached.get("ok"):
                 continue                                    # unchanged shot that already passed
             d = durations[str(s["id"])]["duration"]
-            imgs, qa = preview_stills(job, s, d + (spec.FADE if i < n - 1 else 0), d, out_dir)
+            imgs, qa = preview_stills(job, s, d + (spec.FADE if i < n - 1 else 0), d, out_dir, preview, prefix)
             if len(imgs) < 3:
                 continue
             items.append((s, imgs, free_checks(imgs, qa)))
         if not items:
             break
-        sheet = os.path.join(out_dir, f"storyboard_r{sb['round'] + 1}.jpg")
+        sheet = os.path.join(out_dir, f"{pass_name}_r{sb['round'] + 1}.jpg")
         try:
-            verdicts, usage = review_round(reel, items, sheet, "Storyboard preview (fast render; the final will be path-traced)")
+            verdicts, usage = review_round(reel, items, sheet, label)
         except Exception as e:
             sb["usage"].append({"error": str(e)[:200]})
             break
@@ -327,7 +353,7 @@ def storyboard(job):
             sb["shots"][str(sid)] = dict(v, scene=sha([s["scene"], s.get("intent"), s["narration"]]), history=hist,
                                          ok=passed(v))
         failing = {sid: verdicts[sid] for sid in verdicts if not passed(verdicts[sid])}
-        if not failing or MODE != "fix" or rnd == SB_ROUNDS:
+        if not failing or MODE != "fix" or rnd == rounds:
             break
         changed, why = apply_fixes(job, failing, reel)
         for sid in failing:

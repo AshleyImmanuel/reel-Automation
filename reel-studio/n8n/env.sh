@@ -39,3 +39,4 @@ export REEL_REVIEW=fix                       # fix = may auto-fix once, check = 
 export REEL_REVIEW_MODEL=sonnet
 export REEL_STORYBOARD_ROUNDS=3              # re-design rounds on fast stills before the Cycles render
 export REEL_REVIEW_ROUNDS=2                  # re-render rounds after the Cycles render
+export REEL_FINAL_STILLS_ROUNDS=2            # rounds on 3 final-quality frames per shot before the Cycles render (0 = off)

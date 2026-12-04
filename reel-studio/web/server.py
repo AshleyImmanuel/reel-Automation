@@ -316,7 +316,7 @@ def job_detail(job, pending):
         return f"/media/{d['name']}/review/{name}?v={int(mtime(os.path.join(rev_dir, name)))}" \
             if os.path.exists(os.path.join(rev_dir, name)) else None
     d["review"] = {}
-    for stage in ("storyboard", "final"):
+    for stage in ("storyboard", "final_stills", "final"):
         st = rv.get(stage)
         if not st:
             continue
@@ -325,7 +325,7 @@ def job_detail(job, pending):
     for sh in d["shot_list"]:
         sid = sh["id"]
         sh["review"] = {}
-        for stage, prefix in (("storyboard", "sb"), ("final", "final")):
+        for stage, prefix in (("storyboard", "sb"), ("final_stills", "fs"), ("final", "final")):
             v = (rv.get(stage) or {}).get("shots", {}).get(str(sid))
             if v:
                 sh["review"][stage] = {"ok": v.get("ok"), "scores": v.get("scores", {}), "seen": v.get("seen", ""),

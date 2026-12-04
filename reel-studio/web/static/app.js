@@ -220,13 +220,13 @@ function stageTag(v, name) {
 }
 function reviewCell(r) {
   r = r || {};
-  return `${stageTag(r.storyboard, "storyboard")}<br>${stageTag(r.final, "final")}`;
+  return `${stageTag(r.storyboard, "storyboard")}<br>${stageTag(r.final_stills, "final stills")}<br>${stageTag(r.final, "final")}`;
 }
 function scoreChips(sc) {
   return CRIT.map((c) => `<span class="state ${sc && sc[c] >= 4 ? "s-done" : sc && sc[c] >= 3 ? "s-hold" : "s-error"}">${c} ${sc && sc[c] != null ? sc[c] : "–"}</span>`).join(" ");
 }
 function reviewDetail(d) {
-  const meta = ["storyboard", "final"].map((st) => {
+  const meta = ["storyboard", "final_stills", "final"].map((st) => {
     const r = (d.review || {})[st];
     if (!r) return `<p class="muted">${st}: not run yet.</p>`;
     const cost = (r.usage || []).reduce((a, u) => a + (u.cost_estimate || 0), 0);
@@ -249,8 +249,8 @@ function reviewDetail(d) {
     };
     return `<h2>Shot ${s.id} <span class="muted">${esc(s.template)}</span></h2><p>${esc(s.narration)}</p>
       <p class="muted">SHOW: ${esc(s.intent || "(not set; inferred from narration)")}</p>
-      ${block("storyboard", "Storyboard (before render)") || ""}${block("final", "Final render") || ""}
-      ${!r.storyboard && !r.final ? `<p class="muted">Not reviewed yet.</p>` : ""}`;
+      ${block("storyboard", "Storyboard (before render)") || ""}${block("final_stills", "Final-quality stills (before render)") || ""}${block("final", "Final render") || ""}
+      ${!r.storyboard && !r.final_stills && !r.final ? `<p class="muted">Not reviewed yet.</p>` : ""}`;
   }).join("");
 }
 function reviewSummary(d) {
