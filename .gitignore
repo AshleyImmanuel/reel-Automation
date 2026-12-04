@@ -1,4 +1,8 @@
-# Ignore virtual environments
+# This file lives at the repository root, so every path below that contains a
+# slash is relative to the root and must start with reel-studio/. Patterns
+# without a slash in the middle (like *.pyc or .venv/) match in any folder.
+
+# Virtual environments
 .venv/
 venv/
 
@@ -6,21 +10,35 @@ venv/
 __pycache__/
 *.pyc
 
-# Large asset directories
-assets/models/
-assets/hdri/
-assets/textures/
-assets/vendor/
+# Node dependencies (reinstall with: cd reel-studio/compose && npm ci)
+node_modules/
 
-# n8n cache (generated)
-n8n/.cache/
+# n8n runtime data: database, encryption key, event logs, web app cache.
+# Created on first start by reel-studio/n8n/start.sh; never commit it.
+reel-studio/n8n/.n8n/
+reel-studio/n8n/.cache/
+reel-studio/n8n/logs/
 
-# Large job output files (videos, etc.)
+# Render jobs, logs and lock files written while the pipeline runs
 reel-studio/jobs/
+reel-studio/archive/
+reel-studio/logs/
+reel-studio/trends/
+reel-studio/.render.lock
+reel-studio/.render_queue.lock
 *.mp4
+
+# Blender's automatic backup files (the .blend next to each one is the real file)
+*.blend1
+
+# OS files
+.DS_Store
 
 # Large binary libraries
 *.dylib
 
-# Any other generated files
-.reel_*  # any hidden reel files
+# Other hidden reel files
+.reel_*
+
+# 3D models, HDRIs and textures under reel-studio/assets/ are tracked on purpose:
+# some of them cannot be re-downloaded with fetch_assets.py.

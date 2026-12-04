@@ -16,6 +16,7 @@ cd reel-studio
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+(cd compose && npm ci)       # HyperFrames for the final compose (needs Node.js)
 ```
 
 - Blender: download the Apple Silicon build from blender.org and put it in `/Applications`.
