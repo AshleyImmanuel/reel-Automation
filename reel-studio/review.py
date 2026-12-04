@@ -42,6 +42,7 @@ MODE = os.environ.get("REEL_REVIEW", "fix")                     # fix | check | 
 MODEL = os.environ.get("REEL_REVIEW_MODEL", "sonnet")
 SB_ROUNDS = int(os.environ.get("REEL_STORYBOARD_ROUNDS", "3"))
 FINAL_ROUNDS = int(os.environ.get("REEL_REVIEW_ROUNDS", "2"))
+ALLOW_CUSTOM = os.environ.get("REEL_ALLOW_CUSTOM") == "1"     # must match pipeline.cmd_render's render hash
 THUMB = (160, 284)
 FRACTIONS = (0.15, 0.5, 0.85)
 CRITERIA = ("subject", "story", "framing", "clarity", "look")
@@ -378,7 +379,7 @@ def final(job, preview=False):
     with tempfile.TemporaryDirectory() as tmp:
         for i, s in enumerate(reel["shots"]):
             d = durations[str(s["id"])]["duration"]
-            h = render_hash(s, round(d + (spec.FADE if i < n - 1 else 0.0), 4), d, preview, False)
+            h = render_hash(s, round(d + (spec.FADE if i < n - 1 else 0.0), 4), d, preview, ALLOW_CUSTOM)
             cached = fn["shots"].get(str(s["id"]))
             if cached and cached.get("hash") == h:
                 continue

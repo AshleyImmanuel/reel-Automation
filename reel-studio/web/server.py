@@ -109,7 +109,8 @@ def shot_status(job, reel, durations):
             fresh = None                                   # not voiced yet: length unknown
         else:
             length = round(d + (spec.FADE if i < n - 1 else 0.0), 4)
-            fresh = os.path.exists(clip) and manifest.get(str(sid)) == runmod.render_hash(s, length, d, PREVIEW, False)
+            fresh = os.path.exists(clip) and manifest.get(str(sid)) == runmod.render_hash(s, length, d, PREVIEW,
+                                                                                          allow_custom())
         sc = s.get("scene", {})
         out.append({"id": sid, "narration": s.get("narration", ""), "template": s.get("template", "custom"),
                     "intent": s.get("intent", ""),
@@ -427,13 +428,25 @@ def n8n_executions():
     return out
 
 
-def system():
-    blender = subprocess.run(["pgrep", "-f", "Blender -b"], capture_output=True, text=True).stdout.split()
+def env_settings():
+    """REEL_* settings from n8n/env.sh, the environment the pipeline stages run with."""
     env = {}
     for ln in read_text(os.path.join(ROOT, "n8n", "env.sh")).splitlines():
         m = re.match(r"export (REEL_(?!ROOT)[A-Z_]+)=([^\s\"'$]+)", ln)
         if m:
             env[m.group(1)] = m.group(2)
+    return env
+
+
+def allow_custom():
+    """Same flag pipeline.cmd_render puts in the render hash. The dashboard does not source env.sh,
+    so read it from there as well as from its own environment."""
+    return (os.environ.get("REEL_ALLOW_CUSTOM") or env_settings().get("REEL_ALLOW_CUSTOM")) == "1"
+
+
+def system():
+    blender = subprocess.run(["pgrep", "-f", "Blender -b"], capture_output=True, text=True).stdout.split()
+    env = env_settings()
     return {
         "n8n": cached("n8n", 3, n8n_up), "blender_running": len(blender),
         "claude": cached("claude", 600, claude_auth), "disk": cached("disk", 60, disk_usage),
@@ -703,6 +716,12 @@ class Handler(BaseHTTPRequestHandler):
                 end = min(int(b), size - 1) if a and b else size - 1
             except ValueError:
                 return self.send_error(416)
+            if start >= size or start > end:             # e.g. "bytes=5-2" or past the end of the file
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             self.send_response(206)
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
         else:
